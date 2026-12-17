@@ -74,7 +74,7 @@ const EditStudent = () => {
             setSuccess("Student updated successfully!");
 
             setTimeout(() => {
-                navigate("/students");
+                navigate("/admin");
             }, 1000);
 
         } catch (error) {
@@ -234,7 +234,7 @@ const EditStudent = () => {
 
                         <button
                             type="button"
-                            onClick={() => navigate("/students")}
+                            onClick={() => navigate("/admin")}
                             style={styles.cancelButton}
                         >
                             Cancel

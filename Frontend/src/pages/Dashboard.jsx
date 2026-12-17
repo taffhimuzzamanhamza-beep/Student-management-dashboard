@@ -258,12 +258,12 @@ const Dashboard = () => {
 
                                         <button
                                             onClick={() =>
-                                                navigate("/students")
+                                                navigate("/admin")
                                             }
                                             style={styles.viewButton}
                                         >
                                             <span>
-                                                View Students
+                                                Manage Students
                                             </span>
                                         </button>
 

@@ -52,6 +52,15 @@ function App() {
                 {/* Admin Only Routes */}
 
                 <Route
+                    path="/admin"
+                    element={
+                        <AdminRoute>
+                            <Students adminPage />
+                        </AdminRoute>
+                    }
+                />
+
+                <Route
                     path="/students/add"
                     element={
                         <AdminRoute>

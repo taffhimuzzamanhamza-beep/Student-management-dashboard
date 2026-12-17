@@ -38,8 +38,11 @@ const Login = () => {
                 JSON.stringify(response.data.user)
             );
 
-            // Go to dashboard
-            navigate("/dashboard");
+            navigate(
+                response.data.user.role === "admin"
+                    ? "/admin"
+                    : "/dashboard"
+            );
 
         } catch (error) {
             setError(

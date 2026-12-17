@@ -33,6 +33,15 @@ const Navbar = () => {
                 {/* Navigation */}
                 <div style={styles.navLinks}>
 
+                    {user.role === "admin" && (
+                        <button
+                            onClick={() => navigate("/admin")}
+                            style={styles.adminButton}
+                        >
+                            Admin Panel
+                        </button>
+                    )}
+
                     <button
                         onClick={() => navigate("/dashboard")}
                         style={styles.navButton}
@@ -105,6 +114,17 @@ const styles = {
         padding: "8px 12px",
         border: "none",
         backgroundColor: "transparent",
+        color: "#ffffff",
+        fontSize: "14px",
+        fontWeight: "600",
+        cursor: "pointer",
+        borderRadius: "5px"
+    },
+
+    adminButton: {
+        padding: "8px 12px",
+        border: "none",
+        backgroundColor: "#7c3aed",
         color: "#ffffff",
         fontSize: "14px",
         fontWeight: "600",

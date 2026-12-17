@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import Navbar from "../components/Navbar";
 
-const Students = () => {
+const Students = ({ adminPage = false }) => {
     const navigate = useNavigate();
 
     const [students, setStudents] = useState([]);
@@ -18,7 +18,7 @@ const Students = () => {
     });
 
     const [page, setPage] = useState(1);
-    const [limit] = useState(2);
+    const limit = adminPage ? 10 : 2;
     const [totalPages, setTotalPages] = useState(1);
     const [totalStudents, setTotalStudents] = useState(0);
 
@@ -182,7 +182,15 @@ const Students = () => {
 
             alert("Student deleted successfully!");
 
-            fetchStudents(page);
+            const nextPage = students.length === 1 && page > 1
+                ? page - 1
+                : page;
+
+            if (nextPage !== page) {
+                setPage(nextPage);
+            }
+
+            fetchStudents(nextPage);
 
         } catch (error) {
             alert(
@@ -204,11 +212,13 @@ const Students = () => {
 
                     <div>
                         <h1 style={styles.title}>
-                            Students
+                            {adminPage ? "Admin Panel" : "Students"}
                         </h1>
 
                         <p style={styles.subtitle}>
-                            Search, filter and manage student records
+                            {adminPage
+                                ? "Manage student records, academic details, and enrollment."
+                                : "Search, filter and manage student records"}
                         </p>
                     </div>
 
@@ -233,6 +243,35 @@ const Students = () => {
                     </div>
 
                 </div>
+
+                {adminPage && (
+                    <div style={styles.adminOverview}>
+                        <div style={styles.adminStat}>
+                            <span style={styles.adminStatLabel}>
+                                Total students
+                            </span>
+                            <strong style={styles.adminStatValue}>
+                                {loading ? "..." : totalStudents}
+                            </strong>
+                        </div>
+                        <div style={styles.adminStat}>
+                            <span style={styles.adminStatLabel}>
+                                Records on this page
+                            </span>
+                            <strong style={styles.adminStatValue}>
+                                {loading ? "..." : students.length}
+                            </strong>
+                        </div>
+                        <div style={styles.adminStat}>
+                            <span style={styles.adminStatLabel}>
+                                Current page
+                            </span>
+                            <strong style={styles.adminStatValue}>
+                                {page} / {Math.max(totalPages, 1)}
+                            </strong>
+                        </div>
+                    </div>
+                )}
 
                 {/* Filters */}
                 <div style={styles.filterCard}>
@@ -398,9 +437,11 @@ const Students = () => {
                 ) : (
                     <>
                         {/* Student Count */}
-                        <div style={styles.count}>
-                            Total Students: <strong>{totalStudents}</strong>
-                        </div>
+                        {!adminPage && (
+                            <div style={styles.count}>
+                                Total Students: <strong>{totalStudents}</strong>
+                            </div>
+                        )}
 
                         {/* Students Table */}
                         <div style={styles.tableContainer}>
@@ -562,6 +603,34 @@ const styles = {
     subtitle: {
         margin: 0,
         color: "#666"
+    },
+
+    adminOverview: {
+        maxWidth: "1200px",
+        margin: "0 auto 25px",
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+        gap: "16px"
+    },
+
+    adminStat: {
+        padding: "20px",
+        backgroundColor: "#ffffff",
+        borderRadius: "10px",
+        boxShadow: "0 4px 15px rgba(0, 0, 0, 0.08)",
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px"
+    },
+
+    adminStatLabel: {
+        color: "#6b7280",
+        fontSize: "14px"
+    },
+
+    adminStatValue: {
+        color: "#111827",
+        fontSize: "26px"
     },
 
     headerButtons: {
