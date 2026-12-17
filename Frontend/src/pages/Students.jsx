@@ -83,8 +83,42 @@ const Students = () => {
     };
 
     useEffect(() => {
-        fetchStudents(1);
-    }, []);
+        let isMounted = true;
+
+        const loadInitialStudents = async () => {
+            try {
+                const response = await api.get("/students", {
+                    params: {
+                        page: 1,
+                        limit
+                    }
+                });
+
+                if (isMounted) {
+                    setStudents(response.data.students);
+                    setTotalPages(response.data.totalPages);
+                    setTotalStudents(response.data.totalStudents);
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setError(
+                        error.response?.data?.message ||
+                        "Failed to fetch students."
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadInitialStudents();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [limit]);
 
     const handleChange = (e) => {
         setFilters({

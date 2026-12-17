@@ -14,8 +14,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connect to MongoDB
-connectDB();
+const requiredEnvironmentVariables = ["MONGO_URI", "JWT_SECRET"];
+const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
+    (name) => !process.env[name]
+);
+
+if (missingEnvironmentVariables.length > 0) {
+    console.error(
+        `Missing required environment variables: ${missingEnvironmentVariables.join(", ")}`
+    );
+    process.exit(1);
+}
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
@@ -48,9 +57,17 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Server configuration
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
+const startServer = async () => {
+    await connectDB();
+
+    app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+};
+
+startServer().catch((error) => {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
 });

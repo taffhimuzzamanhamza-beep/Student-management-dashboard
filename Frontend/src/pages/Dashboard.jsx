@@ -6,7 +6,10 @@ import Navbar from "../components/Navbar";
 const Dashboard = () => {
     const navigate = useNavigate();
 
-    const [user, setUser] = useState(null);
+    const [user] = useState(() => {
+        const storedUser = localStorage.getItem("user");
+        return storedUser ? JSON.parse(storedUser) : null;
+    });
 
     // Admin data
     const [totalStudents, setTotalStudents] = useState(0);
@@ -19,24 +22,18 @@ const Dashboard = () => {
 
 
     useEffect(() => {
-        const storedUser = localStorage.getItem("user");
         const token = localStorage.getItem("token");
 
-        if (!storedUser || !token) {
+        if (!user || !token) {
             navigate("/login");
             return;
         }
-
-        const loggedInUser = JSON.parse(storedUser);
-
-        setUser(loggedInUser);
-
 
         // ==============================
         // STUDENT DASHBOARD
         // ==============================
 
-        if (loggedInUser.role === "student") {
+        if (user.role === "student") {
             const fetchMyProfile = async () => {
                 try {
                     const response = await api.get("/students/me");
@@ -75,8 +72,9 @@ const Dashboard = () => {
                     );
 
                 } catch (error) {
-                    console.error(
-                        "Failed to fetch student count"
+                    setError(
+                        error.response?.data?.message ||
+                        "Failed to fetch student count."
                     );
                 } finally {
                     setLoading(false);
@@ -86,7 +84,7 @@ const Dashboard = () => {
             fetchStudentCount();
         }
 
-    }, [navigate]);
+    }, [navigate, user]);
 
 
     if (!user) {
@@ -299,6 +297,12 @@ const Dashboard = () => {
                             </p>
 
                         </div>
+
+                        {error && !loading && (
+                            <div style={styles.errorCard}>
+                                {error}
+                            </div>
+                        )}
 
 
                         {/* Admin User Information */}
